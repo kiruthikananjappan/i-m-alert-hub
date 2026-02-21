@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - Women Safety</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .error-message {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+            padding: 5px;
+            border-radius: 4px;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .success-message {
+            color: #28a745;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+            padding: 5px;
+            border-radius: 4px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+        
+        .form-group.error input {
+            border-color: #dc3545;
+            background-color: #fff8f8;
+        }
+        
+        .form-group.success input {
+            border-color: #28a745;
+            background-color: #f8fff8;
+        }
+        
+        .password-toggle {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 38px;
+            cursor: pointer;
+            color: #667eea;
+            font-size: 0.9rem;
+        }
+        
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .btn-loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        .validation-hint {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .demo-credentials {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .demo-credentials h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+        
+        .demo-credentials p {
+            font-size: 0.85rem;
+            margin: 5px 0;
+            color: #666;
+        }
+        
+        .demo-credentials .cred {
+            font-family: monospace;
+            background: white;
+            padding: 3px 6px;
+            border-radius: 4px;
+            color: #667eea;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <img src="logo1.jpeg" alt="Logo" class="auth-logo">
+            <h2>Sign In</h2>
+                        <div class="alert"></div>
+            <div id="generalError" class="error-message"></div>
+            <div id="generalSuccess" class="success-message"></div>
+            
+            <form id="signinForm" action="/signin" method="POST" onsubmit="return validateForm(event)">
+
+                <div class="form-group" id="emailGroup">
+                    <label for="email">Email Address</label>
+                    <input type="email" 
+                           id="email" 
+                           name="email" 
+                           placeholder="Enter your email"
+                           required
+                           onkeyup="validateEmail()"
+                           onblur="validateEmail()">
+                    <div id="emailError" class="error-message"></div>
+                    <div class="validation-hint" id="emailHint">Example: user@example.com</div>
+                </div>
+                
+                <!-- Password Field -->
+                <div class="form-group password-field" id="passwordGroup">
+                    <label for="password">Password</label>
+                    <input type="password" 
+                           id="password" 
+                           name="password" 
+                           placeholder="Enter your password"
+                           required
+                           onkeyup="validatePassword()"
+                           onblur="validatePassword()">
+                    <div id="passwordError" class="error-message"></div>
+                    <div class="validation-hint" id="passwordHint">Minimum 6 characters</div>
+                </div>
+                
+                <!-- Remember Me & Forgot Password -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <label style="display: flex; align-items: center; gap: 5px; color: #666;">
+                        <input type="checkbox" name="remember" style="width: auto;"> Remember me
+                    </label>
+                    <a href="#" style="color: #667eea; text-decoration: none; font-size: 0.9rem;" onclick="showForgotPassword()">Forgot Password?</a>
+                </div>
+                
+                <!-- Submit Button with Loading State -->
+                <button type="submit" id="signinBtn" class="btn btn-primary btn-block">
+                    <span id="btnText">Sign In</span>
+                    <div id="loadingSpinner" class="loading-spinner"></div>
+                </button>
+            </form>
+            
+            <!-- Demo Credentials for Testing -->
+            <div class="demo-credentials">
+                <h4>🔑 Demo Credentials (For Testing)</h4>
+                <p><span class="cred">Email:</span> test@example.com</p>
+                <p><span class="cred">Password:</span> password123</p>
+                <p><span class="cred">Email:</span> user@demo.com</p>
+                <p><span class="cred">Password:</span> demo@123</p>
+                <p style="font-size: 0.8rem; color: #999; margin-top: 8px;">Use these to test the validation</p>
+            </div>
+            
+            <p class="auth-link">Don't have an account? <a href="/signup">Sign Up</a></p>
+        </div>
+    </div>
+
+    <script>
+        // EMAIL VALIDATION
+        function validateEmail() {
+            const email = document.getElementById('email').value;
+            const emailGroup = document.getElementById('emailGroup');
+            const emailError = document.getElementById('emailError');
+            const emailHint = document.getElementById('emailHint');
+            
+            // Regular expression for email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            // Check if email is empty
+            if (email.trim() === '') {
+                emailGroup.classList.add('error');
+                emailGroup.classList.remove('success');
+                emailError.textContent = '❌ Email address is required';
+                emailError.classList.add('show');
+                emailHint.style.display = 'none';
+                return false;
+            }
+            // Check email format
+            else if (!emailRegex.test(email)) {
+                emailGroup.classList.add('error');
+                emailGroup.classList.remove('success');
+                emailError.textContent = '❌ Please enter a valid email address (e.g., name@domain.com)';
+                emailError.classList.add('show');
+                emailHint.style.display = 'none';
+                return false;
+            }
+            // Email format is correct
+            else {
+                emailGroup.classList.remove('error');
+                emailGroup.classList.add('success');
+                emailError.classList.remove('show');
+                emailHint.style.display = 'block';
+                emailHint.style.color = '#28a745';
+                emailHint.textContent = '✓ Email format is valid';
+                return true;
+            }
+        }
+
+     
+        // PASSWORD VALIDATION
+        
+        function validatePassword() {
+            const password = document.getElementById('password').value;
+            const passwordGroup = document.getElementById('passwordGroup');
+            const passwordError = document.getElementById('passwordError');
+            const passwordHint = document.getElementById('passwordHint');
+            
+            // Check if password is empty
+            if (password.trim() === '') {
+                passwordGroup.classList.add('error');
+                passwordGroup.classList.remove('success');
+                passwordError.textContent = '❌ Password is required';
+                passwordError.classList.add('show');
+                passwordHint.style.display = 'none';
+                return false;
+            }
+            // Check password length
+            else if (password.length < 6) {
+                passwordGroup.classList.add('error');
+                passwordGroup.classList.remove('success');
+                passwordError.textContent = '❌ Password must be at least 6 characters';
+                passwordError.classList.add('show');
+                passwordHint.style.display = 'none';
+                return false;
+            }
+            // Password is valid
+            else {
+                passwordGroup.classList.remove('error');
+                passwordGroup.classList.add('success');
+                passwordError.classList.remove('show');
+                passwordHint.style.display = 'block';
+                passwordHint.style.color = '#28a745';
+                passwordHint.textContent = '✓ Password length is valid';
+                return true;
+            }
+        }
+
+        // ===========================================
+        // FORM SUBMISSION WITH VALIDATION
+        // ===========================================
+        function validateForm(event) {
+            event.preventDefault(); // Prevent default form submission
+            
+            // Validate both fields
+            const isEmailValid = validateEmail();
+            const isPasswordValid = validatePassword();
+            
+            // Clear previous messages
+            document.getElementById('generalError').classList.remove('show');
+            document.getElementById('generalSuccess').classList.remove('show');
+            
+            // If validation fails, show error
+            if (!isEmailValid || !isPasswordValid) {
+                document.getElementById('generalError').textContent = '❌ Please fix the errors above before signing in';
+                document.getElementById('generalError').classList.add('show');
+                return false;
+            }
+            
+            // Show loading state
+            showLoading();
+            
+            // Get form data
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // ===========================================
+            // SIMULATED BACKEND VALIDATION
+            // ===========================================
+            // This is where Flask backend will validate
+            // We're simulating it for frontend demonstration
+            
+            setTimeout(function() {
+                // HARDCODED TEST CREDENTIALS (For demonstration)
+                // In real app, this validation happens in Flask backend
+                const validCredentials = [
+                    { email: 'test@example.com', password: 'password123' },
+                    { email: 'user@demo.com', password: 'demo@123' },
+                    { email: 'admin@safety.com', password: 'admin@123' }
+                ];
+                
+                // Check if credentials match any valid user
+                const userFound = validCredentials.find(user => 
+                    user.email.toLowerCase() === email.toLowerCase() && 
+                    user.password === password
+                );
+                
+                if (userFound) {
+                    // SUCCESS: Valid credentials
+                    document.getElementById('generalSuccess').textContent = '✅ Login successful! Redirecting to home page...';
+                    document.getElementById('generalSuccess').classList.add('show');
+                    
+                    // Redirect to home page after 1 second
+                    setTimeout(function() {
+                        window.location.href = '/home';
+                    }, 1000);
+                } else {
+                    // FAILURE: Invalid credentials
+                    hideLoading();
+                    
+                    // Check if email exists in our test database
+                    const emailExists = validCredentials.some(user => 
+                        user.email.toLowerCase() === email.toLowerCase()
+                    );
+                    
+                    if (emailExists) {
+                        // Email exists but password is wrong
+                        document.getElementById('generalError').textContent = '❌ Incorrect Password. Please try again.';
+                        document.getElementById('passwordGroup').classList.add('error');
+                        document.getElementById('passwordError').textContent = '❌ Wrong password';
+                        document.getElementById('passwordError').classList.add('show');
+                    } else {
+                        // Email doesn't exist
+                        document.getElementById('generalError').textContent = '❌ Invalid Email ID. No account found with this email.';
+                        document.getElementById('emailGroup').classList.add('error');
+                        document.getElementById('emailError').textContent = '❌ Email not registered';
+                        document.getElementById('emailError').classList.add('show');
+                    }
+                    
+                    document.getElementById('generalError').classList.add('show');
+                }
+            }, 1500); // Simulate network delay
+            
+            return false;
+        }
+
+        // ===========================================
+        // LOADING STATE HANDLING
+        // ===========================================
+        function showLoading() {
+            document.getElementById('signinBtn').classList.add('btn-loading');
+            document.getElementById('btnText').style.display = 'none';
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('signinBtn').disabled = true;
+        }
+
+        function hideLoading() {
+            document.getElementById('signinBtn').classList.remove('btn-loading');
+            document.getElementById('btnText').style.display = 'inline';
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('signinBtn').disabled = false;
+        }
+
+        // ===========================================
+        // TOGGLE PASSWORD VISIBILITY
+        // ===========================================
+        // function togglePassword() {
+        //     const passwordInput = document.getElementById('password');
+        //     const toggleBtn = document.querySelector('.toggle-password');
+            
+        //     if (passwordInput.type === 'password') {
+        //         passwordInput.type = 'text';
+        //         toggleBtn.textContent = '👁️ Hide';
+        //     } else {
+        //         passwordInput.type = 'password';
+        //         toggleBtn.textContent = '👁️ Show';
+        //     }
+        // }
+
+        // ===========================================
+        // FORGOT PASSWORD HANDLER
+        // ===========================================
+        function showForgotPassword() {
+            const email = document.getElementById('email').value;
+            
+            if (email && validateEmail()) {
+                alert(`Password reset link will be sent to: ${email}`);
+            } else {
+                alert('Please enter your email address first');
+                document.getElementById('email').focus();
+            }
+        }
+
+        // ===========================================
+        // REAL-TIME FIELD VALIDATION
+        // ===========================================
+        document.getElementById('email').addEventListener('input', function() {
+            validateEmail();
+            // Hide general error when user starts typing
+            document.getElementById('generalError').classList.remove('show');
+        });
+        
+        document.getElementById('password').addEventListener('input', function() {
+            validatePassword();
+            // Hide general error when user starts typing
+            document.getElementById('generalError').classList.remove('show');
+        });
+
+        // ===========================================
+        // PRE-FILL DEMO CREDENTIALS (Optional)
+        // ===========================================
+        function fillDemoCredentials(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+            validateEmail();
+            validatePassword();
+        }
+
+        // Add click handlers to demo credentials
+        document.addEventListener('DOMContentLoaded', function() {
+            const demoCreds = document.querySelectorAll('.demo-credentials p');
+            if (demoCreds.length >= 2) {
+                demoCreds[0].style.cursor = 'pointer';
+                demoCreds[1].style.cursor = 'pointer';
+                demoCreds[2].style.cursor = 'pointer';
+                demoCreds[3].style.cursor = 'pointer';
+                
+                demoCreds[0].addEventListener('click', function() {
+                    fillDemoCredentials('test@example.com', 'password123');
+                });
+                
+                demoCreds[1].addEventListener('click', function() {
+                    // Just for demo - don't actually fill password
+                });
+                
+                demoCreds[2].addEventListener('click', function() {
+                    fillDemoCredentials('user@demo.com', 'demo@123');
+                });
+                
+                demoCreds[3].addEventListener('click', function() {
+                    // Just for demo
+                });
+            }
+        });
+    </script>
+</body>
+</html>

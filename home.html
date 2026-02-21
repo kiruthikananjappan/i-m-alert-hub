@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Women Safety</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <!-- Firebase App -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <!-- Firebase Realtime Database -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-logo {
+            height: 40px;
+            width: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+
+        .nav-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 25px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .user-email {
+            color: white;
+            font-size: 14px;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            min-width: 350px;
+            max-height: 500px;
+            overflow-y: auto;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 15px;
+            z-index: 9999;
+            border: 1px solid #eee;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .community-section {
+            margin-bottom: 20px;
+        }
+
+        .community-section h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 5px;
+        }
+
+        .community-member {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .community-member:hover {
+            background: #f5f5f5;
+        }
+
+        .member-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .member-role {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .member-phone {
+            color: #28a745;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .add-number-form {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .add-number-form h4 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            margin-bottom: 12px;
+        }
+
+        .form-row input, .form-row select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .relation-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .relation-option {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .relation-option:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .relation-option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .contacts-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .contact-details {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-call {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.3s;
+        }
+
+        .btn-call:hover {
+            background: #218838;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quick-action-btn {
+            flex: 1;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition:0.3s;
+        }
+
+        .quick-action-btn:hover {
+            background: #5a67d8;
+        }
+
+        /* SOS Button Styles */
+        .sos-container {
+            position: fixed;
+            top: 100px;
+            left: 30px;
+            z-index: 1000;
+        }
+
+        .sos-button {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #ff4444;
+            border: 4px solid white;
+            box-shadow: 0 4px 20px rgba(255,68,68,0.5);
+            cursor: pointer;
+            animation: pulse 2s infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .sos-button:hover {
+            transform: scale(1.1);
+            background: #ff6666;
+            box-shadow: 0 6px 25px rgba(255,68,68,0.7);
+        }
+
+        .sos-text {
+            font-size: 28px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .sos-subtext {
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255,68,68,0.7); }
+            70% { box-shadow: 0 0 0 25px rgba(255,68,68,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,68,68,0); }
+        }
+
+        .emergency-panel {
+            position: fixed;
+            top: 220px;
+            left: 30px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+            width: 350px;
+            z-index: 1000;
+            border-left: 5px solid #ff4444;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .emergency-panel h3 {
+            color: #ff4444;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .emergency-panel ul {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+
+        .emergency-panel li {
+            padding: 8px 0;
+            color: #666;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .status-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 14px;
+            border-left: 3px solid #667eea;
+        }
+
+        .btn-cancel {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .btn-cancel:hover {
+            background: #c82333;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .map-container {
+            width: 80%;
+            height: 400px;
+            margin: 30px auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .main-content {
+            padding: 40px 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .main-content h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5rem;
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-icon {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        .card p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .card-features {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 25px;
+        }
+
+        .card-features li {
+            padding: 10px 0;
+            color: #555;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .card-features li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .card-btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .card-btn:hover {
+            background: #5a67d8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+        }
+
+        .modal-close {
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .info-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-card li {
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .info-card li:last-child {
+            border-bottom: none;
+        }
+
+        .tab-container {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            color: #666;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .btn-block {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        .loading-contacts {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .call-notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+            z-index: 3000;
+            text-align: center;
+            border-left: 5px solid #ff4444;
+        }
+
+        .call-notification h3 {
+            color: #ff4444;
+            margin-bottom: 15px;
+        }
+
+        .call-notification p {
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .notification-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .btn-notification {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .btn-notification.call {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-notification.call:hover {
+            background: #218838;
+        }
+
+        .btn-notification.close {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-notification.close:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-left">
+            <img src="logo1.jpeg" alt="Logo" class="nav-logo" onerror="this.src='https://via.placeholder.com/40x40?text=WSP'">
+            <span class="nav-title">Women Safety Portal</span>
+        </div>
+        <div class="nav-right">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <span class="user-email" id="userEmail">user@example.com</span>
+            </div>
+            
+            <!-- Community Dropdown -->
+            <div class="dropdown">
+                <button class="btn btn-primary">Community ▼</button>
+                <div class="dropdown-content">
+                    <div class="quick-actions">
+                        <button class="quick-action-btn" onclick="showSelfHelpGroups()">Self Help Groups</button>
+                        <button class="quick-action-btn" onclick="showEmergencyContacts()">Emergency</button>
+                    </div>
+                    
+                    <div class="community-section">
+                        <h4>Self Help Groups</h4>
+                        <div id="selfHelpGroups"></div>
+                    </div>
+                    
+                    <div class="community-section">
+                        <h4>Aasha Karyakartha</h4>
+                        <div id="aashaWorkers"></div>
+                    </div>
+                    
+                    <div class="community-section">
+                        <h4>Doctors</h4>
+                        <div id="doctors"></div>
+                    </div>
+                    
+                    <div class="community-section">
+                        <h4>Police</h4>
+                        <div id="police"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Add Numbers Dropdown -->
+            <div class="dropdown">
+                <button class="btn btn-primary">Add Numbers ▼</button>
+                <div class="dropdown-content">
+                    <div class="add-number-form">
+                        <h4>Add Emergency Contact</h4>
+                        <div class="form-row">
+                            <input type="text" id="contactName" placeholder="Full Name" required>
+                        </div>
+                        <div class="form-row">
+                            <input type="tel" id="contactPhone" placeholder="Mobile Number" required>
+                        </div>
+                        <div class="form-row">
+                            <select id="contactRelation">
+                                <option value="">Select Relation</option>
+                                <option value="Mother">Mother</option>
+                                <option value="Father">Father</option>
+                                <option value="Sister">Sister</option>
+                                <option value="Brother">Brother</option>
+                                <option value="Husband">Husband</option>
+                                <option value="Friend">Friend</option>
+                                <option value="Colleague">Colleague</option>
+                                <option value="Neighbor">Neighbor</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>Quick Select Relation:</label>
+                            <div class="relation-options">
+                                <div class="relation-option" onclick="selectRelation('Mother')">Mother</div>
+                                <div class="relation-option" onclick="selectRelation('Father')">Father</div>
+                                <div class="relation-option" onclick="selectRelation('Sister')">Sister</div>
+                                <div class="relation-option" onclick="selectRelation('Brother')">Brother</div>
+                                <div class="relation-option" onclick="selectRelation('Husband')">Husband</div>
+                                <div class="relation-option" onclick="selectRelation('Friend')">Friend</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-block" onclick="addContact()">Save Contact</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- View Contacts Dropdown -->
+            <div class="dropdown">
+                <button class="btn btn-primary">View Contacts ▼</button>
+                <div class="dropdown-content">
+                    <div id="contactsList" class="contacts-list">
+                        <p class="loading-contacts">Loading contacts...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="logout()" class="btn-logout">Logout</button>
+        </div>
+    </nav>
+
+    <!-- SOS Emergency Button - Top Left -->
+    <div class="sos-container">
+        <button id="sosButton" class="sos-button">
+            <span class="sos-text">I'M ALERT</span>
+            <span class="sos-subtext">HUB</span>
+        </button>
+        
+        <!-- Emergency Status Panel (initially hidden) -->
+        <div id="emergencyPanel" class="emergency-panel hidden">
+            <h3>🚨 EMERGENCY ACTIVE</h3>
+            <p>Your location is being shared with:</p>
+            <ul>
+                <li>🚓 Police (100) - Calling automatically...</li>
+                <li>📞 Emergency Contacts - Sending SMS...</li>
+            </ul>
+            <div class="status-item" id="locationStatus">📍 Getting your location...</div>
+            <div class="status-item" id="safetyPathStatus">🔄 Finding safest route...</div>
+            <div class="status-item" id="callStatus">📱 Calling Police: 100</div>
+            <div class="status-item" id="messageStatus">📨 Sending messages to contacts...</div>
+            <button id="cancelEmergency" class="btn-cancel">Cancel Emergency</button>
+        </div>
+    </div>
+
+    <!-- Call Notification (shown when making calls) -->
+    <div id="callNotification" class="call-notification hidden">
+        <h3>📞 Emergency Call Initiated</h3>
+        <p id="callNotificationText">Calling Police (100)...</p>
+        <div class="notification-buttons">
+            <button class="btn-notification call" onclick="makeCall('100')">Call Now</button>
+            <button class="btn-notification close" onclick="closeCallNotification()">Close</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- <h1>Workplace Safety Awareness</h1> -->
+         <br>
+         <br>
+        
+        <!-- Cards Container -->
+        <div class="cards-container">
+            <!-- Students Awareness Card -->
+            <div class="card">
+                <div class="card-icon">🎓</div>
+                <h2>Students Awareness</h2>
+                <p>Learn about safety measures, rights, and resources specifically designed for students and interns in workplace environments.</p>
+                <ul class="card-features">
+                    <li>Internship safety guidelines</li>
+                    <li>Ragging and harassment prevention</li>
+                    <li>Student rights at workplace</li>
+                    <li>Peer support network</li>
+                </ul>
+                <button onclick="showStudentAwareness()" class="card-btn">Learn More →</button>
+            </div>
+
+            <!-- Adults Awareness Card -->
+            <div class="card">
+                <div class="card-icon">👩‍💼</div>
+                <h2>Adults Awareness</h2>
+                <p>Comprehensive resources for working professionals about workplace safety, legal rights, and emergency protocols.</p>
+                <ul class="card-features">
+                    <li>POSH Act awareness</li>
+                    <li>Workplace harassment policies</li>
+                    <li>Legal recourse and reporting</li>
+                    <li>Mental health support</li>
+                </ul>
+                <button onclick="showAdultAwareness()" class="card-btn">Learn More →</button>
+            </div>
+        </div>
+
+        <!-- Map Container (for showing safety path) -->
+        <div id="safetyMap" class="map-container hidden"></div>
+    </div>
+
+    <!-- Student Awareness Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Student Safety Awareness</h2>
+                <span class="modal-close" onclick="closeModal('studentModal')">&times;</span>
+            </div>
+            <div class="tab-container">
+                <div class="tab active" onclick="switchTab('student', 'guidelines', event)">Guidelines</div>
+                <div class="tab" onclick="switchTab('student', 'rights', event)">Rights</div>
+                <div class="tab" onclick="switchTab('student', 'resources', event)">Resources</div>
+                <div class="tab" onclick="switchTab('student', 'contact', event)">Contact</div>
+            </div>
+            
+            <div id="student-guidelines" class="tab-content active">
+                <div class="info-card">
+                    <h3>📋 Internship Safety Guidelines</h3>
+                    <ul>
+                        <li>Always inform someone about your internship location and timings</li>
+                        <li>Never work alone in isolated areas with supervisors</li>
+                        <li>Keep emergency contacts readily available</li>
+                        <li>Document any inappropriate behavior immediately</li>
+                        <li>Know your organization's harassment reporting procedure</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>🚫 Ragging & Harassment Prevention</h3>
+                    <ul>
+                        <li>Ragging is strictly prohibited by law</li>
+                        <li>Report any form of harassment to the anti-ragging committee</li>
+                        <li>Maintain evidence of any incidents (emails, messages, recordings)</li>
+                        <li>Seek immediate help from college authorities</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="student-rights" class="tab-content">
+                <div class="info-card">
+                    <h3>⚖️ Student Rights at Workplace</h3>
+                    <ul>
+                        <li>Right to safe and harassment-free workplace</li>
+                        <li>Right to equal opportunities and fair treatment</li>
+                        <li>Right to report grievances without fear of retaliation</li>
+                        <li>Right to privacy and confidentiality</li>
+                        <li>Right to refuse unsafe work conditions</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="student-resources" class="tab-content">
+                <div class="info-card">
+                    <h3>📚 Helpful Resources</h3>
+                    <ul>
+                        <li>Student Support Helpline: 1800-XXX-XXXX</li>
+                        <li>Women's Cell: 1800-XXX-XXXX</li>
+                        <li>Anti-Ragging Helpline: 1800-XXX-XXXX</li>
+                        <li>Counseling Services: 1800-XXX-XXXX</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="student-contact" class="tab-content">
+                <div class="info-card">
+                    <h3>📞 Emergency Contacts</h3>
+                    <ul>
+                        <li>College Security: 1234567890</li>
+                        <li>Women's Helpline: 1091</li>
+                        <li>Police: 100</li>
+                        <li>Emergency: 112</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Adult Awareness Modal -->
+    <div id="adultModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Women Workplace Safety Awareness</h2>
+                <span class="modal-close" onclick="closeModal('adultModal')">&times;</span>
+            </div>
+            <div class="tab-container">
+                <div class="tab active" onclick="switchTab('adult', 'posh', event)">POSH Act</div>
+                <div class="tab" onclick="switchTab('adult', 'policies', event)">Policies</div>
+                <div class="tab" onclick="switchTab('adult', 'legal', event)">Legal Rights</div>
+                <div class="tab" onclick="switchTab('adult', 'support', event)">Support</div>
+            </div>
+            
+            <div id="adult-posh" class="tab-content active">
+                <div class="info-card">
+                    <h3>📋 POSH Act 2013</h3>
+                    <ul>
+                        <li>Sexual harassment includes unwelcome physical contact, demands for favors, sexually colored remarks, showing pornography, etc.</li>
+                        <li>Every employer must constitute an Internal Complaints Committee (ICC)</li>
+                        <li>Complaint must be filed within 3 months of incident</li>
+                        <li>Employers must organize regular awareness programs</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="adult-policies" class="tab-content">
+                <div class="info-card">
+                    <h3>🏢 Workplace Policies</h3>
+                    <ul>
+                        <li>Anti-harassment policy must be displayed prominently</li>
+                        <li>Regular training sessions on workplace conduct</li>
+                        <li>Safe working hours and transport facilities</li>
+                        <li>CCTV surveillance in common areas</li>
+                        <li>Strict action against violators</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="adult-legal" class="tab-content">
+                <div class="info-card">
+                    <h3>⚖️ Legal Rights & Recourse</h3>
+                    <ul>
+                        <li>File complaint with ICC or Local Committee</li>
+                        <li>Register FIR under IPC Section 354, 509</li>
+                        <li>Protection from retaliation and victimization</li>
+                        <li>Right to compensation and damages</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="adult-support" class="tab-content">
+                <div class="info-card">
+                    <h3>🤝 Support Services</h3>
+                    <ul>
+                        <li>Women's Helpline: 1091</li>
+                        <li>National Commission for Women: 7827170170</li>
+                        <li>Mental Health Support: 1800-XXX-XXXX</li>
+                        <li>Legal Aid: 1516</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // FIREBASE CONFIGURATION
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyB8X7x9kLmN2pQ3rS5tU6vW8xY9z",
+            authDomain: "women-safety-app.firebaseapp.com",
+            databaseURL: "https://women-safety-app-default-rtdb.firebaseio.com",
+            projectId: "women-safety-app",
+            storageBucket: "women-safety-app.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abc123def456"
+        };
+
+        // Initialize Firebase
+        let database = null;
+        try {
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+            database = firebase.database();
+            console.log("✅ Firebase initialized successfully");
+        } catch (error) {
+            console.error("❌ Firebase initialization error:", error);
+        }
+
+        // ============================================
+        // GLOBAL VARIABLES
+        // ============================================
+        let contacts = JSON.parse(localStorage.getItem('emergencyContacts')) || [];
+        let map = null;
+        let marker = null;
+        let watchId = null;
+        let emergencyActive = false;
+
+        // Community members data
+        const communityMembers = {
+            selfHelpGroups: [
+                { name: "Women's Empowerment Group", phone: "9876543210", area: "Downtown" },
+                { name: "Safety Sisters Circle", phone: "9876543211", area: "Uptown" },
+                { name: "Working Women Forum", phone: "9876543212", area: "Central" }
+            ],
+            aashaWorkers: [
+                { name: "Sunita Devi", phone: "9876543213", area: "Zone A" },
+                { name: "Meena Kumari", phone: "9876543214", area: "Zone B" },
+                { name: "Rajeshwari Singh", phone: "9876543215", area: "Zone C" }
+            ],
+            doctors: [
+                { name: "Dr. Priya Sharma", phone: "9876543216", specialty: "Gynecologist" },
+                { name: "Dr. Anjali Gupta", phone: "9876543217", specialty: "Psychiatrist" },
+                { name: "Dr. Neha Patel", phone: "9876543218", specialty: "General Physician" }
+            ],
+            police: [
+                { name: "Women Police Station", phone: "1091", area: "City Center" },
+                { name: "SHO Mrs. Verma", phone: "9876543219", area: "North Division" },
+                { name: "Emergency Control Room", phone: "100", area: "24x7" }
+            ]
+        };
+
+        // Emergency numbers
+        const emergencyNumbers = {
+            police: "100",
+            womenHelpline: "1091",
+            ambulance: "108",
+            emergency: "112"
+        };
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("🚀 Initializing Women Safety Portal...");
+            displayContacts();
+            displayCommunityMembers();
+            loadUserProfile();
+            
+            // SOS Button functionality
+            document.getElementById('sosButton').addEventListener('click', function() {
+                activateEmergency();
+            });
+
+            document.getElementById('cancelEmergency').addEventListener('click', function() {
+                cancelEmergency();
+            });
+
+            // Set user email
+            document.getElementById('userEmail').textContent = 'user@example.com';
+            document.getElementById('userAvatar').textContent = 'U';
+        });
+
+        // Load user profile
+        function loadUserProfile() {
+            // You can implement actual user authentication here
+            console.log("User profile loaded");
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('emergencyContacts');
+                window.location.href = '/login';
+            }
+        }
+
+        // ============================================
+        // SOS EMERGENCY FUNCTIONS - CALL AND MESSAGE
+        // ============================================
+
+        // Main SOS function
+        function activateEmergency() {
+            if (emergencyActive) {
+                alert("Emergency is already active!");
+                return;
+            }
+            
+            console.log("🚨 EMERGENCY ACTIVATED");
+            emergencyActive = true;
+            
+            // Show emergency panel
+            document.getElementById('emergencyPanel').classList.remove('hidden');
+            document.getElementById('safetyMap').classList.remove('hidden');
+            document.getElementById('sosButton').style.animation = 'pulse 1s infinite';
+            
+            // Update status
+            updateStatus('locationStatus', '📍 Getting your location...');
+            updateStatus('safetyPathStatus', '🔄 Finding nearest police station...');
+            updateStatus('callStatus', '📱 Calling Police: 100');
+            updateStatus('messageStatus', '📨 Sending messages to contacts...');
+            
+            // Get user location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        // Display location
+                        updateStatus('locationStatus', `📍 Location: ${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+                        
+                        // 1. CALL POLICE AUTOMATICALLY
+                        callPolice();
+                        
+                        // 2. SEND MESSAGES TO EMERGENCY CONTACTS
+                        sendEmergencyMessages(lat, lng);
+                        
+                        // 3. CALL WOMEN HELPLINE
+                        setTimeout(() => {
+                            callWomenHelpline();
+                        }, 2000);
+                        
+                        // 4. SEND TO FIREBASE
+                        sendToFirebase(lat, lng);
+                        
+                        // 5. INITIALIZE MAP
+                        initializeMap(lat, lng);
+                        
+                        // 6. FIND NEAREST POLICE STATION
+                        findNearestPoliceStation(lat, lng);
+                        
+                    },
+                    (error) => {
+                        handleLocationError(error);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+                
+                // Watch position for real-time tracking
+                startLocationTracking();
+                
+            } else {
+                updateStatus('locationStatus', '❌ Geolocation not supported');
+                alert('❌ Geolocation is not supported by your browser');
+            }
+        }
+
+        // Function to call police (100)
+        function callPolice() {
+            console.log("🚓 Calling Police: 100");
+            updateStatus('callStatus', '📱 Calling Police: 100');
+            
+            // Show call notification
+            showCallNotification('Police', emergencyNumbers.police);
+            
+            // In a real app, this would initiate a call
+            // window.location.href = `tel:${emergencyNumbers.police}`;
+            
+            // For demo, we'll simulate a call
+            simulateCall(emergencyNumbers.police, 'Police');
+        }
+
+        // Function to call women helpline (1091)
+        function callWomenHelpline() {
+            console.log("👩 Calling Women Helpline: 1091");
+            updateStatus('callStatus', '📱 Calling Women Helpline: 1091');
+            
+            // Show call notification
+            showCallNotification('Women Helpline', emergencyNumbers.womenHelpline);
+            
+            // In a real app, this would initiate a call
+            // window.location.href = `tel:${emergencyNumbers.womenHelpline}`;
+            
+            // For demo, we'll simulate a call
+            simulateCall(emergencyNumbers.womenHelpline, 'Women Helpline');
+        }
+
+        // Function to send emergency messages to all contacts
+        function sendEmergencyMessages(lat, lng) {
+            if (contacts.length === 0) {
+                updateStatus('messageStatus', '⚠️ No emergency contacts to message');
+                console.log("⚠️ No emergency contacts to notify");
+                return;
+            }
+            
+            const googleMapsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+            const timestamp = new Date().toLocaleString();
+            
+            // Create emergency message
+            const message = `🚨 EMERGENCY ALERT! I need immediate help! 
+📍 Location: ${googleMapsLink}
+🕐 Time: ${timestamp}
+📞 Please contact me or authorities immediately!`;
+
+            console.log("📱 Sending emergency messages to contacts:");
+            
+            // Send message to each contact (simulated)
+            contacts.forEach((contact, index) => {
+                setTimeout(() => {
+                    console.log(`📨 Message sent to ${contact.name} (${contact.phone}): ${message}`);
+                    
+                    // Show call notification for each contact
+                    showCallNotification(contact.name, contact.phone, true);
+                    
+                    // Update status
+                    updateStatus('messageStatus', `📨 Message sent to ${contact.name}`);
+                    
+                    // In a real app, you would use an SMS API or messaging service
+                    // For demo, we'll simulate SMS
+                    simulateSMS(contact.phone, message);
+                    
+                }, index * 1000); // Send messages with 1 second delay
+            });
+            
+            // Also send to emergency numbers
+            sendToEmergencyNumbers(message);
+        }
+
+        // Function to send messages to emergency numbers
+        function sendToEmergencyNumbers(message) {
+            const emergencyRecipients = [
+                { name: "Police Control Room", number: emergencyNumbers.police },
+                { name: "Women Helpline", number: emergencyNumbers.womenHelpline },
+                { name: "Emergency Services", number: emergencyNumbers.emergency }
+            ];
+            
+            emergencyRecipients.forEach((recipient, index) => {
+                setTimeout(() => {
+                    console.log(`📨 Emergency message sent to ${recipient.name} (${recipient.number})`);
+                    simulateSMS(recipient.number, message);
+                }, (contacts.length + index) * 1000);
+            });
+        }
+
+        // Function to simulate a phone call
+        function simulateCall(number, service) {
+            console.log(`📞 Calling ${service} at ${number}...`);
+            
+            // In a real app, you would use:
+            // window.location.href = `tel:${number}`;
+            
+            // For demo, we'll just update the UI
+            updateStatus('callStatus', `📞 Called ${service} at ${number}`);
+            
+            // Show call notification
+            const notification = document.getElementById('callNotification');
+            document.getElementById('callNotificationText').textContent = `Calling ${service} (${number})...`;
+            notification.classList.remove('hidden');
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Function to simulate SMS
+        function simulateSMS(number, message) {
+            console.log(`📨 SMS to ${number}: ${message.substring(0, 50)}...`);
+            
+            // In a real app, you would use an SMS API
+            // For demo, we'll just log to console
+        }
+
+        // Show call notification
+        function showCallNotification(name, number, isContact = false) {
+            const notification = document.getElementById('callNotification');
+            const text = isContact 
+                ? `Calling emergency contact: ${name} (${number})`
+                : `Calling ${name} (${number})`;
+            
+            document.getElementById('callNotificationText').textContent = text;
+            notification.classList.remove('hidden');
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Close call notification
+        function closeCallNotification() {
+            document.getElementById('callNotification').classList.add('hidden');
+        }
+
+        // Make a call (called from notification button)
+        function makeCall(number) {
+            window.location.href = `tel:${number}`;
+        }
+
+        // Send to Firebase
+        function sendToFirebase(lat, lng) {
+            if (!database) {
+                console.log("⚠️ Firebase not available, saving locally");
+                saveEmergencyLocally(lat, lng);
+                return;
+            }
+            
+            const emergencyData = {
+                timestamp: Date.now(),
+                date: new Date().toLocaleString(),
+                latitude: lat,
+                longitude: lng,
+                status: 'active',
+                contacts: contacts.map(c => ({ name: c.name, phone: c.phone })),
+                location: `https://www.google.com/maps?q=${lat},${lng}`
+            };
+            
+            try {
+                const emergencyRef = database.ref('emergencies');
+                const newEmergency = emergencyRef.push();
+                newEmergency.set(emergencyData)
+                    .then(() => {
+                        console.log("✅ Emergency sent to Firebase");
+                    })
+                    .catch(err => {
+                        console.error("❌ Firebase error:", err);
+                        saveEmergencyLocally(lat, lng);
+                    });
+            } catch (error) {
+                console.error("❌ Error sending to Firebase:", error);
+                saveEmergencyLocally(lat, lng);
+            }
+        }
+
+        // Save emergency locally
+        function saveEmergencyLocally(lat, lng) {
+            try {
+                const emergencies = JSON.parse(localStorage.getItem('emergencies') || '[]');
+                emergencies.push({
+                    timestamp: Date.now(),
+                    date: new Date().toLocaleString(),
+                    latitude: lat,
+                    longitude: lng,
+                    status: 'active'
+                });
+                localStorage.setItem('emergencies', JSON.stringify(emergencies));
+                console.log("✅ Emergency saved locally");
+                updateStatus('safetyPathStatus', '✅ Emergency saved locally');
+            } catch (error) {
+                console.error("❌ Error saving locally:", error);
+            }
+        }
+
+        // Initialize map
+        function initializeMap(lat, lng) {
+            const mapContainer = document.getElementById('safetyMap');
+            if (!mapContainer) return;
+            
+            try {
+                if (!map) {
+                    map = L.map('safetyMap').setView([lat, lng], 15);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap contributors'
+                    }).addTo(map);
+                } else {
+                    map.setView([lat, lng], 15);
+                }
+                
+                // Add or update marker
+                if (marker) {
+                    marker.setLatLng([lat, lng]);
+                } else {
+                    marker = L.marker([lat, lng]).addTo(map)
+                        .bindPopup('📍 Your current location')
+                        .openPopup();
+                }
+                
+                console.log("🗺️ Map initialized at:", lat, lng);
+            } catch (error) {
+                console.error("❌ Map initialization error:", error);
+            }
+        }
+
+        // Start location tracking
+        function startLocationTracking() {
+            if (navigator.geolocation) {
+                watchId = navigator.geolocation.watchPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        if (map) {
+                            map.setView([lat, lng], 15);
+                            if (marker) {
+                                marker.setLatLng([lat, lng]);
+                            }
+                        }
+                        
+                        updateStatus('locationStatus', `📍 Location updated: ${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+                        
+                        // Send updated location to Firebase
+                        if (database && emergencyActive) {
+                            sendToFirebase(lat, lng);
+                        }
+                    },
+                    (error) => {
+                        console.error("❌ Tracking error:", error);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 5000,
+                        maximumAge: 0
+                    }
+                );
+            }
+        }
+
+        // Find nearest police station
+        function findNearestPoliceStation(lat, lng) {
+            // Simulated police stations
+            const policeStations = [
+                { name: "Central Police Station", lat: lat + 0.01, lng: lng + 0.01, phone: "100" },
+                { name: "North Police Station", lat: lat - 0.01, lng: lng - 0.01, phone: "100" },
+                { name: "South Police Station", lat: lat + 0.02, lng: lng - 0.01, phone: "100" },
+                { name: "Women Police Station", lat: lat - 0.015, lng: lng + 0.015, phone: "1091" }
+            ];
+            
+            // Calculate distances and find nearest
+            let nearest = null;
+            let minDistance = Infinity;
+            
+            policeStations.forEach(station => {
+                const distance = calculateDistance(lat, lng, station.lat, station.lng);
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    nearest = { ...station, distance };
+                }
+            });
+            
+            if (nearest && map) {
+                // Add marker for police station
+                L.marker([nearest.lat, nearest.lng]).addTo(map)
+                    .bindPopup(`🚓 ${nearest.name}<br>Distance: ${nearest.distance.toFixed(2)} km<br>Phone: ${nearest.phone}`)
+                    .openPopup();
+                
+                // Draw route to police station
+                const latlngs = [[lat, lng], [nearest.lat, nearest.lng]];
+                L.polyline(latlngs, { color: 'red', weight: 3, opacity: 0.7 }).addTo(map);
+                
+                updateStatus('safetyPathStatus', `🚓 Nearest: ${nearest.name} (${nearest.distance.toFixed(2)} km)`);
+                
+                // Show option to call nearest police station
+                setTimeout(() => {
+                    if (confirm(`Call nearest police station: ${nearest.name}?`)) {
+                        window.location.href = `tel:${nearest.phone}`;
+                    }
+                }, 3000);
+            }
+        }
+
+        // Calculate distance between coordinates
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Earth's radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = 
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        // Handle location errors
+        function handleLocationError(error) {
+            let message = '';
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    message = '❌ Location permission denied. Please enable location access.';
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    message = '❌ Location information unavailable.';
+                    break;
+                case error.TIMEOUT:
+                    message = '❌ Location request timed out.';
+                    break;
+                default:
+                    message = '❌ Unknown location error.';
+            }
+            updateStatus('locationStatus', message);
+            alert(message);
+        }
+
+        // Cancel emergency
+        function cancelEmergency() {
+            if (confirm('Are you sure you want to cancel the emergency?')) {
+                emergencyActive = false;
+                document.getElementById('emergencyPanel').classList.add('hidden');
+                document.getElementById('safetyMap').classList.add('hidden');
+                document.getElementById('sosButton').style.animation = 'pulse 2s infinite';
+                document.getElementById('callNotification').classList.add('hidden');
+                
+                // Stop location tracking
+                if (watchId) {
+                    navigator.geolocation.clearWatch(watchId);
+                    watchId = null;
+                }
+                
+                // Clear map
+                if (map) {
+                    map.remove();
+                    map = null;
+                }
+                
+                console.log("✅ Emergency cancelled");
+                alert('Emergency cancelled');
+            }
+        }
+
+        // Helper function to update status
+        function updateStatus(elementId, message) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.textContent = message;
+            }
+        }
+
+        // ============================================
+        // CONTACTS MANAGEMENT
+        // ============================================
+
+        // Display contacts
+        function displayContacts() {
+            const contactsList = document.getElementById('contactsList');
+            
+            if (contacts.length === 0) {
+                contactsList.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">No contacts added yet</p>';
+                return;
+            }
+
+            contactsList.innerHTML = contacts.map(contact => `
+                <div class="contact-item">
+                    <div class="contact-info">
+                        <div class="contact-name">${contact.name}</div>
+                        <div class="contact-details">${contact.relation} | ${contact.phone}</div>
+                    </div>
+                    <div class="contact-actions">
+                        <button class="btn-call" onclick="callNumber('${contact.phone}')">Call</button>
+                        <button class="btn-delete" onclick="deleteContact(${contact.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Add contact
+        function addContact() {
+            const name = document.getElementById('contactName').value;
+            const phone = document.getElementById('contactPhone').value;
+            const relation = document.getElementById('contactRelation').value;
+
+            if (!name || !phone || !relation) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            // Validate phone number
+            if (!/^\d{10}$/.test(phone)) {
+                alert('Please enter a valid 10-digit phone number');
+                return;
+            }
+
+            const contact = {
+                id: Date.now(),
+                name: name,
+                phone: phone,
+                relation: relation
+            };
+
+            contacts.push(contact);
+            localStorage.setItem('emergencyContacts', JSON.stringify(contacts));
+            
+            // Clear form
+            document.getElementById('contactName').value = '';
+            document.getElementById('contactPhone').value = '';
+            document.getElementById('contactRelation').value = '';
+            
+            // Refresh display
+            displayContacts();
+            alert('Contact added successfully!');
+        }
+
+        // Delete contact
+        function deleteContact(id) {
+            if (confirm('Are you sure you want to delete this contact?')) {
+                contacts = contacts.filter(c => c.id !== id);
+                localStorage.setItem('emergencyContacts', JSON.stringify(contacts));
+                displayContacts();
+            }
+        }
+
+        // Call number
+        function callNumber(phone) {
+            if (confirm(`Call ${phone}?`)) {
+                window.location.href = `tel:${phone}`;
+            }
+        }
+
+        // Select relation
+        function selectRelation(relation) {
+            document.getElementById('contactRelation').value = relation;
+            
+            document.querySelectorAll('.relation-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if(opt.textContent.trim() === relation) {
+                    opt.classList.add('selected');
+                }
+            });
+        }
+
+        // ============================================
+        // COMMUNITY FUNCTIONS
+        // ============================================
+
+        // Display community members
+        function displayCommunityMembers() {
+            // Self Help Groups
+            const selfHelpHtml = communityMembers.selfHelpGroups.map(member => 
+                `<div class="community-member" onclick="callNumber('${member.phone}')">
+                    <div class="member-icon">👥</div>
+                    <div class="member-info">
+                        <div class="member-name">${member.name}</div>
+                        <div class="member-role">${member.area}</div>
+                        <div class="member-phone">📞 ${member.phone}</div>
+                    </div>
+                </div>`
+            ).join('');
+            document.getElementById('selfHelpGroups').innerHTML = selfHelpHtml;
+
+            // Aasha Workers
+            const aashaHtml = communityMembers.aashaWorkers.map(member => 
+                `<div class="community-member" onclick="callNumber('${member.phone}')">
+                    <div class="member-icon">👩‍⚕️</div>
+                    <div class="member-info">
+                        <div class="member-name">${member.name}</div>
+                        <div class="member-role">Aasha Worker - ${member.area}</div>
+                        <div class="member-phone">📞 ${member.phone}</div>
+                    </div>
+                </div>`
+            ).join('');
+            document.getElementById('aashaWorkers').innerHTML = aashaHtml;
+
+            // Doctors
+            const doctorsHtml = communityMembers.doctors.map(member => 
+                `<div class="community-member" onclick="callNumber('${member.phone}')">
+                    <div class="member-icon">👩‍⚕️</div>
+                    <div class="member-info">
+                        <div class="member-name">${member.name}</div>
+                        <div class="member-role">${member.specialty}</div>
+                        <div class="member-phone">📞 ${member.phone}</div>
+                    </div>
+                </div>`
+            ).join('');
+            document.getElementById('doctors').innerHTML = doctorsHtml;
+
+            // Police
+            const policeHtml = communityMembers.police.map(member => 
+                `<div class="community-member" onclick="callNumber('${member.phone}')">
+                    <div class="member-icon">👮‍♀️</div>
+                    <div class="member-info">
+                        <div class="member-name">${member.name}</div>
+                        <div class="member-role">${member.area}</div>
+                        <div class="member-phone">📞 ${member.phone}</div>
+                    </div>
+                </div>`
+            ).join('');
+            document.getElementById('police').innerHTML = policeHtml;
+        }
+
+        // Show self help groups
+        function showSelfHelpGroups() {
+            const groups = communityMembers.selfHelpGroups.map(g => `${g.name} - ${g.phone} (${g.area})`).join('\n');
+            alert('Self Help Groups:\n' + groups);
+        }
+
+        // Show emergency contacts
+        function showEmergencyContacts() {
+            const emergency = [
+                `Police: ${emergencyNumbers.police}`,
+                `Women Helpline: ${emergencyNumbers.womenHelpline}`,
+                `Ambulance: ${emergencyNumbers.ambulance}`,
+                `Emergency: ${emergencyNumbers.emergency}`
+            ];
+            alert('Emergency Numbers:\n' + emergency.join('\n'));
+        }
+
+        // ============================================
+        // MODAL FUNCTIONS
+        // ============================================
+
+        // Show student awareness modal
+        function showStudentAwareness() {
+            document.getElementById('studentModal').classList.add('active');
+        }
+
+        // Show adult awareness modal
+        function showAdultAwareness() {
+            document.getElementById('adultModal').classList.add('active');
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Switch tabs in modal
+        function switchTab(type, tabName, event) {
+            document.querySelectorAll(`#${type}Modal .tab-content`).forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll(`#${type}Modal .tab`).forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(`${type}-${tabName}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // ============================================
+        // EXPORT FUNCTIONS TO GLOBAL SCOPE
+        // ============================================
+        window.activateEmergency = activateEmergency;
+        window.cancelEmergency = cancelEmergency;
+        window.addContact = addContact;
+        window.deleteContact = deleteContact;
+        window.callNumber = callNumber;
+        window.logout = logout;
+        window.selectRelation = selectRelation;
+        window.showStudentAwareness = showStudentAwareness;
+        window.showAdultAwareness = showAdultAwareness;
+        window.closeModal = closeModal;
+        window.switchTab = switchTab;
+        window.showSelfHelpGroups = showSelfHelpGroups;
+        window.showEmergencyContacts = showEmergencyContacts;
+        window.makeCall = makeCall;
+        window.closeCallNotification = closeCallNotification;
+    </script>
+</body>
+</html>

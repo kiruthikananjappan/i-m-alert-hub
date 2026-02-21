@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Women Safety SOS</title>
+</head>
+<body>
+
+<h2>Women Safety App</h2>
+<button onclick="sendSOS()">Send SOS<script type="module" src="firease.js"></script></button>
+
+<!-- Firebase App -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+
+<!-- Firebase Database -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+  // 🔥 PASTE YOUR REAL CONFIG HERE
+  const firebaseConfig = {
+    apiKey: "PASTE_YOURS",
+    authDomain: "PASTE_YOURS",
+    databaseURL: "PASTE_YOURS",
+    projectId: "PASTE_YOURS",
+    storageBucket: "PASTE_YOURS",
+    messagingSenderId: "PASTE_YOURS",
+    appId: "PASTE_YOURS"
+  };
+
+  // Initialize Firebase
+  firebase.initializeApp(firebaseConfig);
+  const database = firebase.database();
+
+  function sendSOS() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function(position) {
+
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+
+        database.ref("alerts").push({
+          latitude: lat,
+          longitude: lng,
+          time: new Date().toString()
+        });
+
+        alert("SOS Sent Successfully!");
+
+      }, function(error) {
+        alert("Location access denied!");
+      });
+    } else {
+      alert("Geolocation not supported");
+    }
+  }
+</script>
+
+</body>
+</html>
